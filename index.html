@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Compound Interest: Interactive Simulation</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #f0f9ff;
+            overflow: hidden;
+        }
+        .slide-container {
+            width: 1280px;
+            min-height: 720px;
+            position: relative;
+            background-color: #f0f9ff;
+        }
+        .title {
+            font-size: 42px;
+            color: #2563eb;
+            font-weight: 700;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        .content-text {
+            font-size: 18px;
+            color: #374151;
+        }
+        .company-a {
+            background-color: rgba(59, 130, 246, 0.1);
+            border-left: 4px solid #3b82f6;
+        }
+        .company-b {
+            background-color: rgba(16, 185, 129, 0.1);
+            border-left: 4px solid #10b981;
+        }
+        .company-a-text {
+            color: #3b82f6;
+        }
+        .company-b-text {
+            color: #10b981;
+        }
+        .chart-container {
+            height: 250px;
+            width: 100%;
+        }
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: #e5e7eb;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+            border: 2px solid white;
+        }
+        .slider-b input[type="range"]::-webkit-slider-thumb {
+            background: #10b981;
+        }
+        .params-container {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        .results-container {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+    </style>
+</head>
+<body>
+<div class="slide-container flex flex-col px-8 py-6">
+<h1 class="title text-center mb-4">Interactive Simulation: Simple vs Compound Growth</h1>
+<div class="grid grid-cols-2 gap-6 mb-4">
+<!-- Parameters Section -->
+<div class="params-container p-4">
+<h2 class="text-xl font-bold mb-3 text-center">Adjust Parameters</h2>
+<div class="mb-4 company-a rounded-md p-3">
+<h3 class="font-bold company-a-text mb-1">Company A (Simple Growth)</h3>
+<div class="flex items-center justify-between mb-1">
+<label class="text-sm">Daily Amount: $<span id="dailyAmountValue">100</span></label>
+</div>
+<div class="slider-a">
+<input id="dailyAmount" max="500" min="10" oninput="updateSimulation()" step="10" type="range" value="100"/>
+</div>
+</div>
+<div class="mb-4 company-b rounded-md p-3">
+<h3 class="font-bold company-b-text mb-1">Company B (Compound Growth)</h3>
+<div class="flex items-center justify-between mb-1">
+<label class="text-sm">Starting Amount: $<span id="startingAmountValue">1</span></label>
+</div>
+<div class="slider-b mb-3">
+<input id="startingAmount" max="10" min="1" oninput="updateSimulation()" step="1" type="range" value="1"/>
+</div>
+<div class="flex items-center justify-between mb-1">
+<label class="text-sm">Growth Rate: <span id="growthRateValue">100</span>%</label>
+</div>
+<div class="slider-b">
+<input id="growthRate" max="200" min="10" oninput="updateSimulation()" step="5" type="range" value="100"/>
+</div>
+</div>
+<div class="mb-2">
+<div class="flex items-center justify-between mb-1">
+<label class="text-sm">Number of Days: <span id="daysValue">30</span></label>
+</div>
+<input id="days" max="31" min="5" oninput="updateSimulation()" step="1" type="range" value="30"/>
+</div>
+</div>
+<!-- Results Section -->
+<div class="results-container p-4">
+<h2 class="text-xl font-bold mb-3 text-center">Results After <span id="resultDays">30</span> Days</h2>
+<div class="grid grid-cols-2 gap-4">
+<div class="company-a rounded-md p-3">
+<h3 class="font-bold company-a-text">Company A</h3>
+<div class="text-2xl font-bold company-a-text mt-2">$<span id="companyAResult">3,000</span></div>
+<p class="text-xs mt-1">Simple growth - same amount every day</p>
+</div>
+<div class="company-b rounded-md p-3">
+<h3 class="font-bold company-b-text">Company B</h3>
+<div class="text-2xl font-bold company-b-text mt-2">$<span id="companyBResult">1,073,741,824</span></div>
+<p class="text-xs mt-1">Compound growth - increasing each day</p>
+</div>
+</div>
+<div class="mt-4">
+<div class="bg-yellow-50 border-l-4 border-yellow-400 p-2 rounded">
+<p class="text-sm">
+<i class="fas fa-lightbulb text-yellow-500 mr-1"></i>
+                        Company B will be <span class="font-bold" id="timesMore">357,914</span> times more than Company A!
+                    </p>
+</div>
+</div>
+</div>
+</div>
+<!-- Chart Section -->
+<div class="bg-white p-4 rounded-lg shadow-sm">
+<h2 class="text-lg font-bold mb-2 text-center">Growth Visualization</h2>
+<div class="chart-container">
+<canvas id="growthChart"></canvas>
+</div>
+</div>
+<div class="mt-3 text-center">
+<p class="text-sm italic">
+            Try adjusting the parameters to see how compound growth can outpace simple growth over time!
+        </p>
+</div>
+</div>
+<script>
+    // Initialize chart
+    const ctx = document.getElementById('growthChart').getContext('2d');
+    let growthChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: Array.from({length: 30}, (_, i) => i + 1),
+            datasets: [
+                {
+                    label: 'Company A (Simple)',
+                    data: [],
+                    borderColor: '#3b82f6',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    borderWidth: 2,
+                    tension: 0.1
+                },
+                {
+                    label: 'Company B (Compound)',
+                    data: [],
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    borderWidth: 2,
+                    tension: 0.1
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    type: 'logarithmic',
+                    title: {
+                        display: true,
+                        text: 'Amount (log scale)',
+                    },
+                    ticks: {
+                        callback: function(value) {
+                            if (value === 1000000000) return '$1B';
+                            if (value === 1000000) return '$1M';
+                            if (value === 1000) return '$1K';
+                            return '$' + value;
+                        }
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Day',
+                    }
+                }
+            },
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            let value = context.raw;
+                            if (value >= 1000000000) {
+                                return context.dataset.label + ': $' + (value / 1000000000).toFixed(2) + 'B';
+                            } else if (value >= 1000000) {
+                                return context.dataset.label + ': $' + (value / 1000000).toFixed(2) + 'M';
+                            } else if (value >= 1000) {
+                                return context.dataset.label + ': $' + (value / 1000).toFixed(2) + 'K';
+                            }
+                            return context.dataset.label + ': $' + value.toFixed(2);
+                        }
+                    }
+                }
+            }
+        }
+    });
+    
+    // Update simulation based on parameters
+    function updateSimulation() {
+        // Get parameter values
+        const dailyAmount = parseFloat(document.getElementById('dailyAmount').value);
+        const startingAmount = parseFloat(document.getElementById('startingAmount').value);
+        const growthRate = parseFloat(document.getElementById('growthRate').value) / 100 + 1; // Convert percentage to multiplier
+        const days = parseInt(document.getElementById('days').value);
+        
+        // Update display values
+        document.getElementById('dailyAmountValue').textContent = dailyAmount;
+        document.getElementById('startingAmountValue').textContent = startingAmount;
+        document.getElementById('growthRateValue').textContent = ((growthRate - 1) * 100).toFixed(0);
+        document.getElementById('daysValue').textContent = days;
+        document.getElementById('resultDays').textContent = days;
+        
+        // Calculate company A total (simple growth)
+        const companyATotal = dailyAmount * days;
+        
+        // Calculate company B total (compound growth)
+        let companyBTotal = startingAmount;
+        for (let i = 1; i < days; i++) {
+            companyBTotal *= growthRate;
+        }
+        
+        // Update results displays with formatted numbers
+        document.getElementById('companyAResult').textContent = formatNumber(companyATotal);
+        document.getElementById('companyBResult').textContent = formatNumber(companyBTotal);
+        
+        // Calculate how many times more Company B is
+        const timesMore = Math.round(companyBTotal / companyATotal);
+        document.getElementById('timesMore').textContent = formatNumber(timesMore);
+        
+        // Update chart data
+        updateChart(dailyAmount, startingAmount, growthRate, days);
+    }
+    
+    // Format large numbers with commas
+    function formatNumber(num) {
+        if (num >= 1000000000) {
+            return (num / 1000000000).toFixed(2) + 'B';
+        } else if (num >= 1000000) {
+            return (num / 1000000).toFixed(2) + 'M';
+        } else if (num >= 1000) {
+            return (num / 1000).toFixed(2) + 'K';
+        }
+        return num.toLocaleString();
+    }
+    
+    // Update chart with new data
+    function updateChart(dailyAmount, startingAmount, growthRate, days) {
+        // Generate data points
+        const companyAData = [];
+        const companyBData = [];
+        
+        for (let i = 1; i <= days; i++) {
+            companyAData.push(dailyAmount * i);
+            
+            if (i === 1) {
+                companyBData.push(startingAmount);
+            } else {
+                companyBData.push(companyBData[i-2] * growthRate);
+            }
+        }
+        
+        // Update chart labels for days
+        growthChart.data.labels = Array.from({length: days}, (_, i) => i + 1);
+        
+        // Update datasets
+        growthChart.data.datasets[0].data = companyAData;
+        growthChart.data.datasets[1].data = companyBData;
+        
+        // Update the chart
+        growthChart.update();
+    }
+    
+    // Initialize simulation on page load
+    window.onload = function() {
+        updateSimulation();
+    };
+</script>
+</body>
+</html>
+
+
